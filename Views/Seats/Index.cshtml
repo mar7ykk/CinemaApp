@@ -1,0 +1,78 @@
+﻿@model IEnumerable<CinemaApp.Models.Seat>
+
+@{
+    ViewBag.Title = "Місця";
+    var occupiedIds = ViewBag.OccupiedSeatIds as List<int> ?? new List<int>();
+    var session = ViewBag.SelectedSession as CinemaApp.Models.Session;
+}
+
+<h2>Схема місць у кінотеатрі</h2>
+
+@using (Html.BeginForm("Index", "Seats", FormMethod.Get))
+{
+    <div class="card p-4 mb-4 shadow-sm">
+        <h4>Оберіть сеанс</h4>
+
+        @Html.DropDownList("sessionId",
+            (SelectList)ViewBag.SessionId, "Оберіть сеанс", new { @class = "form-control" })
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+                Показати місця
+            </button>
+        </div>
+    </div>
+}
+
+@if (session != null)
+{
+    <div class="card p-4 shadow-sm">
+
+        <h3>@session.Movie.Title</h3>
+
+        <p>
+            <strong>Дата:</strong> @session.Date.ToShortDateString()
+            |
+            <strong>Час:</strong> @session.StartTime
+            |
+            <strong>Зал:</strong> @session.Hall.Name
+        </p>
+
+        <div class="bg-secondary text-white text-center p-3 mb-4 rounded">
+            ЕКРАН
+        </div>
+
+        @foreach (var rowGroup in Model.GroupBy(s => s.Row).OrderBy(r => r.Key))
+        {
+            <div class="d-flex align-items-center justify-content-center mb-3">
+
+                <strong class="me-3">Ряд @rowGroup.Key:</strong>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    @foreach (var seat in rowGroup.OrderBy(s => s.Number))
+                    {
+                        bool occupied = occupiedIds.Contains(seat.Id);
+
+                        <div class="p-3 rounded text-white text-center @(occupied ? "bg-danger" : "bg-success")">
+                            @seat.Number
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <hr />
+
+        <p class="text-center">
+            <span class="text-success">●</span> Вільні
+            <span class="text-danger ms-3">●</span> Зайняті
+        </p>
+
+        <p class="text-center">
+            Всього місць: <strong>@Model.Count()</strong> |
+            Зайнято: <strong>@occupiedIds.Count</strong> |
+            Вільно: <strong>@(Model.Count() - occupiedIds.Count)</strong>
+        </p>
+
+    </div>
+}

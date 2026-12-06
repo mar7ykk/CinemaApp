@@ -1,0 +1,54 @@
+﻿
+@model List<Tuple<string, int, decimal>>
+
+@{
+    ViewBag.Title = "Фінансовий звіт";
+}
+
+<h2>Фінансовий звіт кінотеатру</h2>
+
+<div style="margin-bottom: 20px;">
+    @Html.ActionLink("За пів року", "HalfYearReport", "Tickets", new { months = 6 }, new { @class = "btn btn-primary" })
+    @Html.ActionLink("За рік", "HalfYearReport", "Tickets", new { months = 12 }, new { @class = "btn btn-success" })
+    @Html.ActionLink("За місяць", "HalfYearReport", "Tickets", new { months = 1 }, new { @class = "btn btn-success" })
+</div>
+
+@if (ViewBag.Months == 1)
+{
+    <form method="get">
+        <p>Введіть номер місяця:</p>
+        <input type="hidden" name="months" value="1" />
+        <input type="number" name="month" min="1" max="12" required />
+        <button type="submit">Звіт</button>
+    </form>
+}
+
+<h4>Звіт за @(ViewBag.Months == 1 ? "місяць" : ViewBag.Months == 6 ? "пів року" : "рік")</h4>
+
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Місяць</th>
+            <th>Оплачені квитки</th>
+            <th>Виручка</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Item1</td>
+                <td>@item.Item2</td>
+                <td>@item.Item3.ToString("0.00") грн</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th>Разом</th>
+            <th>@Model.Sum(x => x.Item2)</th>
+            <th>@Model.Sum(x => x.Item3).ToString("0.00") грн</th>
+        </tr>
+    </tfoot>
+</table>

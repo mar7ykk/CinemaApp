@@ -1,0 +1,105 @@
+﻿@using CinemaApp.Controllers
+
+@{
+    ViewBag.Title = "Лабораторна №6";
+}
+
+<h2>Лабораторна робота №6</h2>
+<h4>Порівняння технологій паралельного програмування</h4>
+
+<div style="margin: 20px 0;">
+    @using (Html.BeginForm("Run", "Lab6", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-primary">
+            Запустити тестування
+        </button>
+    }
+</div>
+
+<div style="margin-bottom: 20px;">
+    @using (Html.BeginForm("Generate", "Lab6", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-warning"
+                onclick="return confirm('Згенерувати тестові записи?');">
+            Згенерувати 100 000 записів
+        </button>
+    }
+</div>
+
+@if (ViewBag.Message != null)
+{
+    <p>@ViewBag.Message</p>
+}
+
+@if (ViewBag.Small != null)
+{
+    <h3>Завдання 1–2. Тест на 20 записах</h3>
+    <p>Оброблено: @ViewBag.SmallCount</p>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Метод</th>
+            <th>Результат</th>
+            <th>Час, мс</th>
+        </tr>
+
+        @foreach (var item in
+            (List<Lab6Controller.TestResult>)ViewBag.Small)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Count</td>
+                <td>@item.Time.ToString("F4")</td>
+            </tr>
+        }
+    </table>
+}
+
+@if (ViewBag.Large != null)
+{
+    <h3>Завдання 4. Тест на 100 000 записах</h3>
+    <p>Оброблено: @ViewBag.LargeCount</p>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Метод</th>
+            <th>Результат</th>
+            <th>Час, мс</th>
+        </tr>
+
+        @foreach (var item in
+            (List<Lab6Controller.TestResult>)ViewBag.Large)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Count</td>
+                <td>@item.Time.ToString("F4")</td>
+            </tr>
+        }
+    </table>
+}
+
+@if (ViewBag.Methods != null)
+{
+    <h3>Завдання 5. Порівняння технологій</h3>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Технологія</th>
+            <th>Результат</th>
+            <th>Час, мс</th>
+        </tr>
+
+        @foreach (var item in
+            (List<Lab6Controller.TestResult>)ViewBag.Methods)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Count</td>
+                <td>@item.Time.ToString("F4")</td>
+            </tr>
+        }
+    </table>
+}

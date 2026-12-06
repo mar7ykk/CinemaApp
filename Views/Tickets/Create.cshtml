@@ -1,0 +1,217 @@
+﻿
+@model CinemaApp.Models.Ticket
+
+@{
+    ViewBag.Title = "Купівля квитка";
+}
+
+<h2 class="my-3">Купівля квитка</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card p-4 shadow-sm mb-4">
+        <h4>Оберіть сеанс та місце</h4>
+        <hr />
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="form-group mb-3">
+            @Html.LabelFor(model => model.SessionId, "Сеанс")
+            @Html.DropDownList("SessionId", null, "Оберіть сеанс", new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.SessionId, "", new { @class = "text-danger" })
+        </div>
+
+        @Html.HiddenFor(model => model.SeatId)
+        @Html.ValidationMessageFor(model => model.SeatId, "", new { @class = "text-danger" })
+
+        <div id="hallArea" style="display:none;">
+            <h5 id="hallName" class="text-center my-3"></h5>
+
+            <div class="bg-secondary text-white text-center p-3 mb-4 rounded">
+                ЕКРАН
+            </div>
+
+            <div id="seatMap"></div>
+
+            <p class="text-center mt-4">
+                <span class="text-success">●</span> Вільні
+                <span class="text-danger ms-3">●</span> Зайняті
+                <span class="text-primary ms-3">●</span> Обране
+            </p>
+
+            <div id="selectedInfo" class="alert alert-info mt-3">
+                Оберіть вільне місце на схемі.
+            </div>
+        </div>
+
+        <p id="seatMessage" class="text-muted"></p>
+    </div>
+
+    <div class="card p-4 shadow-sm">
+        <h4>Інформація про квиток</h4>
+        <hr />
+
+        <div class="form-group mb-3">
+            @Html.LabelFor(model => model.Name, "Ім'я")
+            @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group mb-3">
+            @Html.LabelFor(model => model.UserId, "Користувач")
+            @Html.DropDownList("UserId", null, "Оберіть користувача", new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.UserId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group mb-3">
+            @Html.LabelFor(model => model.Price, "Ціна квитка")
+            @Html.EditorFor(model => model.Price, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Price, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group mb-3">
+            @Html.LabelFor(model => model.IsPaid, "Сплачено?")
+            @Html.CheckBoxFor(model => model.IsPaid)
+        </div>
+
+        <button type="submit" class="btn btn-success" id="buyButton" disabled>
+            Купити квиток
+        </button>
+
+        @Html.ActionLink("Назад до списку", "Index", null, new { @class = "btn btn-secondary mt-3" })
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        $(function () {
+            var selectedSeat = null;
+            var selectedHall = "";
+            var requestNumber = 0;
+
+            // Коли вибираємо інший сеанс
+            $("#SessionId").change(function () {
+                var sessionId = $(this).val();
+                var currentRequest = ++requestNumber;
+
+                selectedSeat = null;
+                $("#SeatId").val("");
+                $("#buyButton").prop("disabled", true);
+                $("#hallArea").hide();
+                $("#seatMap").empty();
+                $("#seatMessage").text("");
+
+                if (!sessionId) {
+                    $("#seatMessage").text("Спочатку оберіть сеанс.");
+                    return;
+                }
+
+                $("#seatMessage").text("Завантаження місць...");
+
+                $.getJSON('@Url.Action("GetSeats", "Tickets")',
+                    { sessionId: sessionId })
+                    .done(function (data) {
+                        if (currentRequest !== requestNumber) return;
+
+                        selectedHall = data.Hall;
+                        $("#hallName").text("Зал: " + selectedHall);
+                        $("#seatMessage").text("");
+                        $("#hallArea").show();
+
+                        var rows = {};
+
+                        // Групуємо місця за рядами
+                        $.each(data.Seats, function (i, seat) {
+                            if (!rows[seat.Row]) {
+                                rows[seat.Row] = [];
+                            }
+
+                            rows[seat.Row].push(seat);
+                        });
+
+                        // Малюємо кожен ряд
+                        $.each(rows, function (rowNumber, seats) {
+                            var row = $("<div>")
+                                .addClass("d-flex align-items-center justify-content-center mb-3");
+
+                            var label = $("<strong>")
+                                .addClass("me-3")
+                                .text("Ряд " + rowNumber + ":");
+
+                            var buttons = $("<div>")
+                                .addClass("d-flex flex-wrap justify-content-center gap-2");
+
+                            $.each(seats, function (i, seat) {
+                                var button = $("<button>")
+                                    .attr("type", "button")
+                                    .addClass("btn text-white")
+                                    .text(seat.Number);
+
+                                if (seat.Occupied) {
+                                    button.addClass("btn-danger");
+                                    button.prop("disabled", true);
+                                } else {
+                                    button.addClass("btn-success");
+
+                                    button.click(function () {
+                                        $("#seatMap button.btn-primary")
+                                            .removeClass("btn-primary")
+                                            .addClass("btn-success");
+
+                                        $(this)
+                                            .removeClass("btn-success")
+                                            .addClass("btn-primary");
+
+                                        selectedSeat = seat.Id;
+                                        $("#SeatId").val(seat.Id);
+                                        $("#buyButton").prop("disabled", false);
+
+                                        $("#selectedInfo").text(
+                                            "Ваш вибір: " + selectedHall +
+                                            " | Ряд " + seat.Row +
+                                            " | Місце " + seat.Number
+                                        );
+                                    });
+                                }
+
+                                buttons.append(button);
+                            });
+
+                            row.append(label);
+                            row.append(buttons);
+                            $("#seatMap").append(row);
+                        });
+
+                        $("#selectedInfo").text("Оберіть вільне місце на схемі.");
+
+                        if (data.Seats.length === 0) {
+                            $("#seatMessage").text("Для цього залу немає місць.");
+                        }
+                    })
+                    .fail(function () {
+                        if (currentRequest !== requestNumber) return;
+
+                        $("#seatMessage").text("Не вдалося завантажити місця.");
+                        $("#hallArea").hide();
+                    });
+            });
+
+            // Якщо форма повернулася з помилкою, завантажуємо схему знову
+            if ($("#SessionId").val()) {
+                $("#SessionId").trigger("change");
+            }
+
+            // Не надсилаємо форму без вибраного місця
+            $("form").submit(function (e) {
+                if (!$("#SeatId").val()) {
+                    e.preventDefault();
+                    alert("Спочатку оберіть місце!");
+                }
+            });
+        });
+    </script>
+}

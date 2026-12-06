@@ -1,0 +1,31 @@
+﻿@model CinemaApp.Models.Hall
+
+@{
+    ViewBag.Title = "Видалення залу";
+}
+
+<h2 class="my-3">Видалення залу</h2>
+
+<div class="card p-4 shadow-sm">
+    <h4>Ви впевнені, що хочете видалити зал?</h4>
+    <hr />
+
+    <h5>🎬 @Model.Name</h5>
+
+    <p>
+        <strong>Кількість місць:</strong> @Model.Seats.Count()
+    </p>
+
+    <p class="text-danger">
+        Разом із залом будуть видалені всі його місця.
+        Якщо із залом пов'язані сеанси або квитки, видалення буде заборонено.
+    </p>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <input type="submit" value="Видалити зал" class="btn btn-danger" />
+        @Html.ActionLink("Назад до залів", "Index", null, new { @class = "btn btn-secondary" })
+    }
+</div>

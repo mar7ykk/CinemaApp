@@ -1,0 +1,39 @@
+﻿@model CinemaApp.Models.Seat
+
+@{
+    ViewBag.Title = "Додати місце";
+}
+
+<h2 class="my-3">Додавання нового місця</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal card p-4 shadow-sm col-md-6">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Оберіть зал</label>
+            @Html.DropDownList("HallId", null, htmlAttributes: new { @class = "form-select" })
+            @Html.ValidationMessageFor(model => model.HallId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Номер ряду</label>
+            @Html.EditorFor(model => model.Row, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Row, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Номер місця</label>
+            @Html.EditorFor(model => model.Number, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.ValidationMessageFor(model => model.Number, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="mt-3">
+            <input type="submit" value="Створити місце" class="btn btn-success" />
+            @Html.ActionLink("Назад до залу", "Index", null, new { @class = "btn btn-outline-secondary ms-2" })
+        </div>
+    </div>
+}

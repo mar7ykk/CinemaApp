@@ -1,0 +1,92 @@
+﻿
+@model IEnumerable<CinemaApp.Models.Ticket>
+
+@{
+    ViewBag.Title = "Мої квитки";
+}
+
+<h2 class="my-4">Мої квитки</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        У вас поки немає квитків.
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Фільм</th>
+                <th>Дата</th>
+                <th>Час</th>
+                <th>Ряд</th>
+                <th>Місце</th>
+                <th>Ціна</th>
+                <th>Статус</th>
+                <th>Оплата</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ticket in Model)
+            {
+                <tr>
+                    <td>@(ticket.Session?.Movie?.Title ?? "—")</td>
+                    <td>@(ticket.Session?.Date.ToShortDateString() ?? "—")</td>
+                    <td>@(ticket.Session?.StartTime ?? "—")</td>
+                    <td>@(ticket.Seat?.Row.ToString() ?? "—")</td>
+                    <td>@(ticket.Seat?.Number.ToString() ?? "—")</td>
+                    <td>@ticket.Price грн</td>
+                    <td>
+                        @if (ticket.IsCancelled)
+                        {
+                            <span class="text-danger">Скасовано</span>
+                        }
+                        else if (ticket.IsPaid)
+                        {
+                            <span class="text-success">Оплачено</span>
+                        }
+                        else
+                        {
+                            <span class="text-warning">Не оплачено</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!ticket.IsPaid && !ticket.IsCancelled)
+                        {
+                            using (Html.BeginForm("PayTicket", "Tickets", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.Hidden("id", ticket.Id)
+
+                                <button type="submit" class="btn btn-success btn-sm"
+                                        onclick="return confirm('Підтвердити тестову оплату квитка?')">
+                                    Сплатити
+                                </button>
+                            }
+                        }
+                        else if (ticket.IsPaid && !ticket.IsCancelled)
+                        {
+                            <span class="text-success">Оплачено</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Недоступно</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,75 @@
+﻿@model IEnumerable<CinemaApp.Models.Movie>
+
+@{
+    ViewBag.Title = "Головна - CinemaApp";
+}
+
+<!-- Головний банер -->
+<div class="p-5 mb-4 bg-dark text-white rounded-3 text-center shadow-sm">
+    <h1 class="display-4 fw-bold">🎬 CinemaApp</h1>
+    <p class="lead text-light">Сучасна система управління кінотеатром</p>
+</div>
+
+<!-- Навігаційні картки для швидкого доступу -->
+<div class="row g-3 mb-5">
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm text-center p-3">
+            <div class="card-body">
+                <h3 class="fs-1">🎥</h3>
+                <h5 class="card-title fw-bold">Фільми</h5>
+                <p class="card-text text-muted small">Каталог фільмів та фільтрація</p>
+                @Html.ActionLink("Перейти", "Index", "Movies", null, new { @class = "btn btn-outline-primary btn-sm w-100 fw-bold" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm text-center p-3">
+            <div class="card-body">
+                <h3 class="fs-1">📅</h3>
+                <h5 class="card-title fw-bold">Сеанси</h5>
+                <p class="card-text text-muted small">Розклад та зали</p>
+                @Html.ActionLink("Перейти", "Index", "Sessions", null, new { @class = "btn btn-outline-primary btn-sm w-100 fw-bold" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm text-center p-3">
+            <div class="card-body">
+                <h3 class="fs-1">🎟️</h3>
+                <h5 class="card-title fw-bold">Квитки</h5>
+                <p class="card-text text-muted small">Продаж та статистика</p>
+                @Html.ActionLink("Перейти", "Index", "Tickets", null, new { @class = "btn btn-outline-primary btn-sm w-100 fw-bold" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm text-center p-3">
+            <div class="card-body">
+                <h3 class="fs-1">🪑</h3>
+                <h5 class="card-title fw-bold">Зали та місця</h5>
+                <p class="card-text text-muted small">Схема залів</p>
+                @Html.ActionLink("Перейти", "Index", "Seats", null, new { @class = "btn btn-outline-primary btn-sm w-100 fw-bold" })
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Блок із фільмами в прокаті -->
+@if (Model != null && Model.Any())
+{
+    <h3 class="fw-bold mb-3">Зараз у прокаті</h3>
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+        @foreach (var movie in Model.Take(6))
+        {
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">@movie.Genre</span>
+                        <h5 class="card-title fw-bold text-primary">@movie.Title</h5>
+                        <p class="card-text text-muted small mb-0">⏱️ Тривалість: @movie.Duration хв</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

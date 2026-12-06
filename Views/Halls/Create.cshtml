@@ -1,0 +1,42 @@
+﻿@model CinemaApp.Models.Hall
+@{
+    ViewBag.Title = "Створити зал";
+}
+
+<h2 class="my-3">🎬 Створення нового залу</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card p-4 shadow-sm">
+        <h4>Параметри нового залу</h4>
+        <hr />
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="form-group mb-3">
+            <label for="name">Назва залу</label>
+            <input type="text" id="name" name="name" value="@Request.Form["name"]" class="form-control" placeholder="Наприклад, Зал №5" required />
+            @Html.ValidationMessage("name", "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="rows">Кількість рядів</label>
+            <input type="number" id="rows" name="rows" value="@Request.Form["rows"]" class="form-control" min="1" max="30" required />
+            @Html.ValidationMessage("rows", "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="seatsPerRow">Кількість місць у ряду</label>
+            <input type="number" id="seatsPerRow" name="seatsPerRow" value="@Request.Form["seatsPerRow"]" class="form-control" min="1" max="30" required />
+            @Html.ValidationMessage("seatsPerRow", "", new { @class = "text-danger" })
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Створити зал
+        </button>
+
+        @Html.ActionLink("Назад до залів", "Index", null, new { @class = "btn btn-secondary mt-3" })
+    </div>
+}

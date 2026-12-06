@@ -1,0 +1,75 @@
+﻿@model IEnumerable<CinemaApp.Models.Hall>
+
+@{
+    ViewBag.Title = "Зали";
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+<h2 class="my-3">🎬 Зали кінотеатру</h2>
+<p>
+    @if (User.IsInRole("Admin"))
+    {
+        @Html.ActionLink("Додати зал", "Create", null,
+            new { @class = "btn btn-success" })
+    }
+</p>
+<p class="text-muted">
+    Схеми розташування місць у кожному кінозалі.
+</p>
+
+@foreach (var hall in Model)
+{
+    <div class="card p-4 mb-4 shadow-sm">
+
+        <h3>🎥 @hall.Name</h3>
+
+        <p>
+            <strong>Кількість рядів:</strong>
+            @hall.Seats.Select(s => s.Row).Distinct().Count()
+            |
+            <strong>Всього місць:</strong>
+            @hall.Seats.Count()
+        <div class="text-end mt-3">
+            @if (User.IsInRole("Admin"))
+            {
+                @Html.ActionLink("Видалити зал", "Delete",
+                    new { id = hall.Id },
+                    new { @class = "btn btn-danger" })
+            }
+        </div>
+        </p>
+
+        <div class="bg-secondary text-white text-center p-3 mb-4 rounded">
+            ЕКРАН
+        </div>
+
+        @foreach (var rowGroup in hall.Seats.GroupBy(s => s.Row).OrderBy(r => r.Key))
+        {
+            <div class="d-flex align-items-center justify-content-center mb-3">
+
+                <strong class="me-3">Ряд @rowGroup.Key:</strong>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    @foreach (var seat in rowGroup.OrderBy(s => s.Number))
+                    {
+                        <div class="p-3 rounded bg-success text-white text-center">
+                            @seat.Number
+                        </div>
+                    }
+                </div>
+
+            </div>
+        }
+
+        <hr />
+
+        <p class="text-center text-muted">
+            💺 Схема розташування місць у залі
+        </p>
+
+    </div>
+}

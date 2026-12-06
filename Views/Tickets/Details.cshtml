@@ -1,0 +1,68 @@
+﻿@model CinemaApp.Models.Ticket
+
+@{
+    ViewBag.Title = "Деталі квитка";
+}
+
+<h2>Деталі квитка</h2>
+
+<div>
+    <h4>Інформація про квиток</h4>
+    <hr />
+
+    <dl class="dl-horizontal">
+        <dt>Назва</dt>
+        <dd>@Html.DisplayFor(model => model.Name)</dd>
+
+        <dt>Користувач</dt>
+        <dd>@(Model.User != null ? Model.User.Name : "Не вказано")</dd>
+
+        <dt>Фільм</dt>
+        <dd>
+            @(Model.Session != null && Model.Session.Movie != null
+            ? Model.Session.Movie.Title : "Не вказано")
+        </dd>
+
+        <dt>Дата сеансу</dt>
+        <dd>
+            @(Model.Session != null
+            ? Model.Session.Date.ToShortDateString() : "Не вказано")
+        </dd>
+
+        <dt>Час</dt>
+        <dd>
+            @(Model.Session != null
+            ? Model.Session.StartTime : "Не вказано")
+        </dd>
+
+        <dt>Зал</dt>
+        <dd>
+            @(Model.Session != null && Model.Session.Hall != null
+            ? Model.Session.Hall.Name : "Не вказано")
+        </dd>
+
+        <dt>Місце</dt>
+        <dd>
+            @(Model.Seat != null
+            ? "Ряд " + Model.Seat.Row + ", місце " + Model.Seat.Number
+            : "Не вказано")
+        </dd>
+
+        <dt>Ціна</dt>
+        <dd>@Html.DisplayFor(model => model.Price) грн</dd>
+
+        <dt>Оплата</dt>
+        <dd>@(Model.IsPaid ? "Оплачено" : "Не оплачено")</dd>
+
+        <dt>Статус</dt>
+        <dd>@(Model.IsCancelled ? "Скасований" : "Активний")</dd>
+    </dl>
+</div>
+
+<p>
+    @Html.ActionLink("Редагувати", "Edit", new { id = Model.Id },
+        new { @class = "btn btn-primary" })
+
+    @Html.ActionLink("Назад до списку", "Index", null,
+        new { @class = "btn btn-default" })
+</p>
