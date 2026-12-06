@@ -61,5 +61,7 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
-Scripts/** linguist-vendored
-Content/** linguist-vendored
+Scripts/* linguist-vendored
+Scripts/**/* linguist-vendored
+Content/* linguist-vendored
+Content/**/* linguist-vendored
